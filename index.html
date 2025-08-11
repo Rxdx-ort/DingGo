@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DingGo – App de alarma interactiva</title>
+  <meta name="description" content="Página explicativa del proyecto DingGo: una app de alarma interactiva con retos, rachas con amigos y estadísticas." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f1115;          /* fondo oscuro elegante */
+      --surface:#151822;     /* tarjetas */
+      --text:#e6e9ef;        /* texto principal */
+      --muted:#a0a6b5;       /* texto secundario */
+      --accent:#ffffff;      /* acento en blanco para respetar B/N de mockups */
+      --line: #232838;       /* bordes sutiles */
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(0,0,0,.45);
+      --max: 1100px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:linear-gradient(180deg,#0d0f14, #0f1115 30%, #0d0f14 100%);color:var(--text);font-family:'Inter',system-ui,Segoe UI,Roboto,Arial,sans-serif}
+    a{color:inherit;text-decoration:none}
+    img{max-width:100%;display:block}
+    .container{max-width:var(--max);margin:0 auto;padding:0 20px}
+    header.nav{
+      position:sticky;top:0;z-index:40;backdrop-filter:blur(10px);
+      background:linear-gradient(180deg, rgba(10,11,16,.9), rgba(10,11,16,.65));
+      border-bottom:1px solid var(--line)
+    }
+    .nav-inner{display:flex;align-items:center;justify-content:space-between;padding:14px 20px}
+    .brand{display:flex;gap:10px;align-items:center;font-weight:800;letter-spacing:.3px}
+    .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(255,255,255,.15)}
+    .menu{display:flex;gap:18px}
+    .menu a{opacity:.85}
+    .menu a:hover{opacity:1}
+
+    .hero{padding:72px 0 56px;position:relative;overflow:hidden}
+    .hero .bg-ring{position:absolute;inset:-20% -20% auto auto; width:60vmax; height:60vmax; border-radius:50%; background:radial-gradient(closest-side, rgba(255,255,255,.06), transparent 70%); filter:blur(20px); pointer-events:none}
+    .hero h1{font-size:clamp(30px,5vw,48px);line-height:1.1;margin:0 0 12px}
+    .hero p{color:var(--muted);font-size:clamp(14px,2.2vw,18px);max-width:720px}
+    .cta{margin-top:22px;display:flex;gap:12px;flex-wrap:wrap}
+    .btn{background:#fff;color:#000;border-radius:999px;padding:12px 18px;font-weight:700;border:0;cursor:pointer}
+    .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+
+    .section{padding:56px 0;border-top:1px solid var(--line)}
+    .section h2{font-size:clamp(22px,3.5vw,32px);margin:0 0 16px}
+    .lead{color:var(--muted);max-width:800px}
+
+    .grid{display:grid;gap:18px}
+    .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+    .grid.cols-2{grid-template-columns:repeat(2,1fr)}
+    @media (max-width:900px){
+      .grid.cols-3{grid-template-columns:1fr 1fr}
+    }
+    @media (max-width:640px){
+      .grid.cols-2,.grid.cols-3{grid-template-columns:1fr}
+    }
+
+    .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+    .card h3{margin:0 0 8px;font-size:18px}
+    .card p{margin:0;color:var(--muted)}
+
+    .steps{counter-reset:step}
+    .step{display:flex;gap:14px;align-items:flex-start}
+    .badge{min-width:34px;height:34px;display:grid;place-items:center;border-radius:999px;background:#fff;color:#000;font-weight:800}
+
+    .gallery{
+      display:grid;gap:14px;grid-template-columns:repeat(4,1fr)
+    }
+    @media (max-width:1000px){.gallery{grid-template-columns:repeat(3,1fr)}}
+    @media (max-width:760px){.gallery{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width:480px){.gallery{grid-template-columns:1fr}}
+    .shot{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0c0e13}
+    .shot img{aspect-ratio:9/19;border-bottom:1px solid var(--line);object-fit:cover;filter:grayscale(1) contrast(1.02)}
+    .shot .caption{padding:10px 12px;font-size:13px;color:var(--muted)}
+
+    .faq details{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+    .faq details + details{margin-top:10px}
+    .faq summary{cursor:pointer;font-weight:600}
+    .faq p{color:var(--muted)}
+
+    footer{border-top:1px solid var(--line);padding:28px 0;color:#9aa1b4}
+    .pill{display:inline-flex;gap:8px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
+
+    /* Scrollbar sutil */
+    ::-webkit-scrollbar{height:10px;width:10px}
+    ::-webkit-scrollbar-thumb{background:#232838;border-radius:20px}
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand"><span class="dot"></span> DingGo</a>
+      <nav class="menu">
+        <a href="#que-es">Qué es</a>
+        <a href="#problema">Problema & Solución</a>
+        <a href="#features">Funciones</a>
+        <a href="#flujo">Cómo funciona</a>
+        <a href="#mockups">Mockups</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="bg-ring"></div>
+    <div class="container">
+      <span class="pill">Proyecto académico · App móvil</span>
+      <h1>DingGo — alarma interactiva que te despierta <em>de verdad</em>.</h1>
+      <p>
+        DingGo transforma la alarma tradicional en una experiencia dinámica: retos rápidos para apagarla, rachas con amigos, estadísticas de sueño y hábitos, todo con una interfaz clara en blanco y negro (según nuestros mockups). Esta página resume el objetivo, el problema que resolvemos y muestra las 14 pantallas clave del prototipo.
+      </p>
+      <div class="cta">
+        <a class="btn" href="#mockups">Ver mockups</a>
+        <a class="btn ghost" href="#features">Conocer funciones</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="que-es" class="section">
+    <div class="container">
+      <h2>¿Qué es DingGo?</h2>
+      <p class="lead">
+        Es una app de alarma para Android diseñada para reducir el “posponer” (snooze) usando <strong>retos cortos</strong> (memoria, cálculos simples, escaneo de código, respiración), <strong>gamificación</strong> (puntos, niveles, rachas con amigos) y <strong>retroalimentación</strong> (gráficas y tendencias). Todo con un diseño moderno y minimalista.
+      </p>
+      <div class="grid cols-3" style="margin-top:18px">
+        <div class="card"><h3>Retos para apagar</h3><p>Ejercicios de 15–30 s que requieren atención. Si los completas, la alarma se apaga. Evita dormirse de nuevo.</p></div>
+        <div class="card"><h3>Rachas con amigos</h3><p>Comparte tu constancia, envía solicitudes y motívate con el ranking. El componente social aumenta la adherencia.</p></div>
+        <div class="card"><h3>Estadísticas</h3><p>Horas de sueño, tiempos de respuesta, cumplimiento de retos y hábitos. Visualiza tu progreso con claridad.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="problema" class="section">
+    <div class="container">
+      <h2>Problema & Solución</h2>
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>El problema</h3>
+          <p>Las alarmas tradicionales facilitan el posponer. Resultado: levantarse tarde, estrés y pérdida de productividad. La motivación a largo plazo se diluye sin un sistema que la sostenga.</p>
+        </div>
+        <div class="card">
+          <h3>Nuestra solución</h3>
+          <p>DingGo combina <strong>activación cognitiva</strong> (retos), <strong>responsabilidad social</strong> (rachas y ranking) e <strong>insights</strong> (gráficas y métricas) para hacer más fácil levantarse a tiempo y mantener el hábito.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="section">
+    <div class="container">
+      <h2>Funciones principales</h2>
+      <div class="grid cols-3">
+        <div class="card"><h3>Alarmas inteligentes</h3><p>Repeticiones, etiquetas, melodías, vibración, volumen progresivo y ventanas flexibles.</p></div>
+        <div class="card"><h3>Retos personalizables</h3><p>Memoria, cálculo, respiración, QR, pasos. Dificultad y número de intentos configurables.</p></div>
+        <div class="card"><h3>Rachas y ranking</h3><p>Mantén la constancia con amigos y compara tu streak semanal.</p></div>
+        <div class="card"><h3>Historial y gráficas</h3><p>Promedios de hora de despertar, tiempo para apagar, porcentaje de cumplimiento.</p></div>
+        <div class="card"><h3>Modo de emergencia</h3><p>Si fallas repetidamente, activa melodía de respaldo y notifica a un contacto.</p></div>
+        <div class="card"><h3>Accesibilidad</h3><p>Alto contraste, tipografías legibles y acciones grandes para uso rápido al despertar.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="flujo" class="section">
+    <div class="container">
+      <h2>Cómo funciona</h2>
+      <div class="grid cols-2 steps">
+        <div class="card step">
+          <div class="badge">1</div>
+          <div><h3>Crea tu alarma</h3><p>Elige días, sonido, volumen progresivo y si quieres retos.</p></div>
+        </div>
+        <div class="card step">
+          <div class="badge">2</div>
+          <div><h3>Selecciona retos</h3><p>Define el tipo y la dificultad. Requieren atención real para apagarse.</p></div>
+        </div>
+        <div class="card step">
+          <div class="badge">3</div>
+          <div><h3>Conecta con amigos</h3><p>Envía solicitudes, forma rachas y compite amistosamente.</p></div>
+        </div>
+        <div class="card step">
+          <div class="badge">4</div>
+          <div><h3>Mide tu progreso</h3><p>Consulta estadísticas semanales y ajusta tus hábitos.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="mockups" class="section">
+    <div class="container">
+      <h2>Galería de mockups (14 pantallas)</h2>
+      <p class="lead">Imágenes de la carpeta <code>img_pantallas/</code>. Mantienen el estilo en blanco y negro solicitado. <strong>Importante:</strong> reemplaza los nombres de archivo de ejemplo por los tuyos reales.</p>
+      <div class="gallery" id="gallery">
+        <!-- Cada .shot representa una pantalla del mockup -->
+        <!-- 🔁 Reemplaza los src por los nombres reales que tienes (primero 10 + luego 4) -->
+        <div class="shot"><img loading="lazy" src="img_pantallas/Captura de pantalla 2025-08-07 093249.png" alt="Pantalla 01"><div class="caption">Pantalla 01 – Inicio</div></div>
+        <div class="shot"><img loading="lazy" src="img_pantallas/Captura de pantalla 2025-08-07 093314.png" alt="Pantalla 02"><div class="caption">Pantalla 02 – Crear alarma</div></div>
+        <div class="shot"><img loading="lazy" src="img_pantallas/Captura de pantalla 2025-08-07 093329.png" alt="Pantalla 03"><div class="caption">Pantalla 03 – Retos</div></div>
+        <div class="shot"><img loading="lazy" src="img_pantallas/Captura de pantalla 2025-08-07 093341.png" alt="Pantalla 04"><div class="caption">Pantalla 04 – Confirmación</div></div>
+        <div class="shot"><img loading="lazy" src="img_pantallas/Captura de pantalla 2025-08-07 093351.png" alt="Pantalla 05"><div class="caption">Pantalla 05 – Racha</div></div>
+        <div class="shot"><img loading="lazy" src="img_pantallas/Captura de pantalla 2025-08-07 093404.png" alt="Pantalla 06"><div class="caption">Pantalla 06 – Ranking</div></div>
+        <div class="shot"><img loading="lazy" src="img_pantallas/Captura de pantalla 2025-08-07 093416.png" alt="Pantalla 07"><div class="caption">Pantalla 07 – Amigos</div></div>
+        <div class="shot"><img loading="lazy" src="img_pantallas/Captura de pantalla 2025-08-07 093425.png" alt="Pantalla 08"><div class="caption">Pantalla 08 – Solicitudes</div></div>
+        <div class="shot"><img loading="lazy" src="img_pantallas/Captura de pantalla 2025-08-07 093437.png" alt="Pantalla 09"><div class="caption">Pantalla 09 – Estadísticas</div></div>
+        <div class="shot"><img loading="lazy" src="img_pantallas/Captura de pantalla 2025-08-07 093457.png" alt="Pantalla 10"><div class="caption">Pantalla 10 – Ajustes</div></div>
+        <div class="shot"><img loading="lazy" src="img_pantallas/Captura de pantalla 2025-08-07 093508.png" alt="Pantalla 11"><div class="caption">Pantalla 11 – Desafío memoria</div></div>
+        <div class="shot"><img loading="lazy" src="img_pantallas/Captura de pantalla 2025-08-07 093629.png" alt="Pantalla 12"><div class="caption">Pantalla 12 – Desafío cálculo</div></div>
+        <div class="shot"><img loading="lazy" src="img_pantallas/Captura de pantalla 2025-08-07 093640.png" alt="Pantalla 13"><div class="caption">Pantalla 13 – Emergencia</div></div>
+        <div class="shot"><img loading="lazy" src="img_pantallas/Captura de pantalla 2025-08-07 093647.png" alt="Pantalla 14"><div class="caption">Pantalla 14 – Éxito</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="section">
+    <div class="container faq">
+      <h2>Preguntas frecuentes</h2>
+      <details>
+        <summary>¿En qué se desarrollará la app real?</summary>
+        <p>Usaremos Visual Studio con .NET MAUI (C#) para Android. Esta web solo explica el concepto y muestra los mockups.</p>
+      </details>
+      <details>
+        <summary>¿Por qué blanco y negro?</summary>
+        <p>Para mantener foco, legibilidad y coherencia con las capturas del prototipo. El acento se da con tipografía y jerarquía.</p>
+      </details>
+      <details>
+        <summary>¿Se podrán personalizar los retos?</summary>
+        <p>Sí. En el diseño se contemplan niveles, cantidad de intentos y tipos de reto (memoria, cálculo, QR, etc.).</p>
+      </details>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container" style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap">
+      <div>© <span id="year"></span> DingGo · Proyecto académico</div>
+      <div class="pill">Hecho con ❤ y café</div>
+    </div>
+  </footer>
+
+  <script>
+    // Año dinámico
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
